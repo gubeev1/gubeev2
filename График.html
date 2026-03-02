@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>График съёмок · Волга</title>
+  <link rel="stylesheet" href="">
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --light: #f8fafc;
+      --gray: #64748b;
+      --border: #e2e8f0;
+      --card: #ffffff;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      background: 
+        linear-gradient(to bottom, #e0f2fe 0%, #cbebff 40%, #a5d8ff 100%),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><filter id="f"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" /><feGaussianBlur stdDeviation="3" /><feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer></filter></defs><rect width="400" height="400" fill="none"/><g filter="url(%23f)"><path d="M0 300 Q100 260 200 300 T400 300 L400 400 L0 400 Z" fill="%23ffffff" opacity="0.25"/><path d="M0 320 Q120 280 220 330 T400 320 L400 400 L0 400 Z" fill="%23e0f2fe" opacity="0.18"/></g></svg>');
+      background-attachment: fixed;
+      background-size: cover;
+      color: #1e293b;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: rgba(255,255,255, 0.92);
+      border-radius: 1.2rem;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .controls select,
+    .controls input,
+    .controls button {
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: white;
+    }
+
+    .controls button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .controls button:hover {
+      background: var(--primary-dark);
+    }
+
+    #admin-form {
+      display: none;
+      background: white;
+      border-radius: 1rem;
+      padding: 1.75rem;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+      margin-bottom: 2.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.4rem;
+      color: var(--gray);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      font-size: 1rem;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,64,175,0.15);
+    }
+
+    textarea { min-height: 90px; resize: vertical; }
+
+    .btn-add {
+      margin-top: 1rem;
+      padding: 0.9rem 1.8rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .btn-add:hover { background: var(--primary-dark); }
+
+    .schedule-list {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .schedule-card {
+      background: var(--card);
+      border-radius: 1rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .schedule-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .card-header {
+      background: var(--primary);
+      color: white;
+      padding: 1rem 1.5rem;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    .info-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .info-item {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .info-item strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-bottom: 0.35rem;
+    }
+
+    .description {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    .no-results {
+      text-align: center;
+      color: var(--gray);
+      padding: 4rem 1rem;
+      font-size: 1.1rem;
+    }
+
+    @media (max-width: 640px) {
+      .info-row { flex-direction: column; gap: 1rem; }
+      .controls { flex-direction: column; }
+      .container { padding: 1.5rem 1rem; }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>График съёмок</h1>
+    <p style="color: var(--gray);">ГТРК «Волга»</p>
+  </header>
+
+  <div class="controls">
+        <!-- Кнопки для админа -->
+<button onclick="loginAdmin()" style="padding: 10px 20px; background: #1d4ed8; color: white; border: none; border-radius: 6px; cursor: pointer;">
+  Войти как админ
+</button>
+
+<button id="logoutBtn" onclick="logoutAdmin()" style="display: none; padding: 10px 20px; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; margin-left: 10px;">
+  Выйти
+</button>
+
+    <input type="text" id="search" placeholder="Поиск по фамилии..." oninput="filterSchedule()">
+  </div>
+
+  <form id="admin-form">
+    <div class="form-grid">
+      <div><label>Дата</label><input type="date" id="date" required></div>
+      <div><label>Время</label><input type="time" id="time" required></div>
+      <div><label>Место</label><input type="text" id="location" placeholder="Адрес / студия / выезд" required></div>
+      <div class="form-group full">
+        <label>Описание съёмки</label>
+        <textarea id="description" placeholder="Сюжет, тема, длительность, техника, особые условия..."></textarea>
+      </div>
+      <div><label>Корреспондент</label><input type="text" id="correspondent" placeholder="Фамилия И.О." required></div>
+      <div><label>Оператор</label><input type="text" id="operator" placeholder="Фамилия И.О." required></div>
+      <div><label>Водитель</label><input type="text" id="driver" placeholder="Фамилия И.О." required></div>
+    </div>
+    <button type="button" class="btn-add" onclick="addEntry()">
+      <i class="fa fa-plus"></i> Добавить съёмку
+    </button>
+  </form>
+
+  <div class="schedule-list" id="scheduleList"></div>
+</div>
+
+<script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyCOvr5hp7PWJdL6-TPsAbZNhsifFco3y64",
+  authDomain: "volga-grafik.firebaseapp.com",
+  databaseURL: "https://volga-grafik-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "volga-grafik",
+  storageBucket: "volga-grafik.firebasestorage.app",
+  messagingSenderId: "221576284504",
+  appId: "1:221576284504:web:028f83fe9330e77c73fd2d",
+  measurementId: "G-8KK4ZHXLBY"
+};
+// Инициализация Firebase
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // Создаём объект для аутентификации
+const auth = firebase.auth();
+
+// Глобальная переменная — текущий пользователь (null, если никто не вошёл)
+let currentUser = null;
+
+// Этот код запускается каждый раз, когда меняется статус входа (вход, выход, перезагрузка страницы)
+auth.onAuthStateChanged((user) => {
+  currentUser = user;  // сохраняем пользователя (или null)
+
+  if (user) {
+    // Человек вошёл — показываем админ-форму и логируем в консоль для отладки
+    console.log("Админ вошёл:", user.email, "UID:", user.uid);
+    document.getElementById('admin-form').style.display = 'block';
+document.getElementById('logoutBtn').style.display = user ? 'inline-block' : 'none';
+    // Если хочешь показать имя/почту админа где-то на странице (опционально)
+    // const welcomeEl = document.getElementById('welcome-message');
+    // if (welcomeEl) welcomeEl.innerText = `Привет, админ: ${user.email}`;
+  } else {
+    // Никто не вошёл — прячем админ-форму
+    console.log("Пользователь вышел или не авторизован");
+    document.getElementById('admin-form').style.display = 'none';
+  }
+
+  // В любом случае загружаем график (просмотр доступен всем)
+  loadData();
+});
+
+  // Глобальные переменные
+  let entries = [];           // активные съёмки (массив)
+  let currentRole = 'viewer';
+
+  // ==================== ФУНКЦИИ ====================
+
+  function isAdmin() {
+    return currentRole === 'admin';
+  }
+
+  function toggleRole() {
+    currentRole = document.getElementById('role').value;
+    document.getElementById('admin-form').style.display = isAdmin() ? 'block' : 'none';
+    // Если есть раздел архива — показываем только админу
+    const archiveSec = document.getElementById('archive-section');
+    if (archiveSec) archiveSec.style.display = isAdmin() ? 'block' : 'none';
+    loadData();
+  }
+
+  // Загрузка данных из Firebase
+  function loadData() {
+    db.ref('schedules').once('value')
+      .then((snapshot) => {
+        const data = snapshot.val();
+        entries = data ? Object.values(data) : [];
+        renderSchedule();  // твоя функция отрисовки
+      })
+      .catch((error) => {
+        console.error("Ошибка загрузки из Firebase:", error);
+        alert("Не удалось загрузить график. Проверь интернет и конфиг.");
+      });
+  }
+
+  // Добавление новой съёмки
+  function addEntry() {
+  if (!currentUser) {
+    alert("Сначала войдите как администратор!");
+    return;
+  }
+
+  // ... весь остальной код добавления (сбор data, db.ref('schedules').push и т.д.)
+}
+    function loginAdmin() {
+  // Запрашиваем email и пароль через prompt (можно потом заменить на красивую форму)
+  const email = prompt("Введите email администратора:");
+  const password = prompt("Введите пароль:");
+
+  if (!email || !password) {
+    alert("Нужно ввести и email, и пароль!");
+    return;
+  }
+
+  // Пытаемся войти
+  auth.signInWithEmailAndPassword(email, password)
+    .then((userCredential) => {
+      // Успех! onAuthStateChanged сам покажет форму
+      alert("Вход выполнен успешно!");
+    })
+    .catch((error) => {
+      // Ошибки — показываем понятные сообщения
+      let errorMsg = "Ошибка входа";
+      if (error.code === 'auth/wrong-password') {
+        errorMsg = "Неверный пароль";
+      } else if (error.code === 'auth/user-not-found') {
+        errorMsg = "Такого пользователя нет";
+      } else if (error.code === 'auth/invalid-email') {
+        errorMsg = "Неверный формат email";
+      }
+      alert(errorMsg + ": " + error.message);
+    });
+}
+
+function logoutAdmin() {
+  auth.signOut()
+    .then(() => {
+      alert("Вы вышли из админ-режима");
+      // onAuthStateChanged сам спрячет форму
+    })
+    .catch((error) => {
+      alert("Ошибка выхода: " + error.message);
+    });
+
+
+    const fields = ['date', 'time', 'location', 'description', 'correspondent', 'operator', 'driver'];
+    const data = {};
+
+    for (const id of fields) {
+      const el = document.getElementById(id);
+      data[id] = el.value.trim();
+      if (id !== 'description' && !data[id]) {
+        alert('Заполните все обязательные поля!');
+        return;
+      }
+    }
+
+    db.ref('schedules').push(data)
+      .then(() => {
+        // Очистка формы
+        fields.forEach(id => document.getElementById(id).value = '');
+        loadData();  // обновляем список
+      })
+      .catch((error) => {
+        console.error("Ошибка добавления:", error);
+        alert("Не удалось добавить съёмку");
+      });
+}
+
+  // Архивирование старых съёмок (дата < сегодня)
+  function archiveOldEntries() {
+    if (!isAdmin()) return;
+
+    const today = new Date().toISOString().split('T')[0]; // "2026-03-02"
+
+    db.ref('schedules').once('value').then((snapshot) => {
+      const all = snapshot.val() || {};
+      let toArchive = {};
+      let updates = {};
+
+      Object.keys(all).forEach(key => {
+        const item = all[key];
+        if (item.date && item.date < today) {
+          toArchive[key] = item;
+          updates['schedules/' + key] = null;  // пометка на удаление
+        }
+      });
+
+      if (Object.keys(toArchive).length === 0) {
+        alert('Нет старых съёмок для архивирования');
+        return;
+      }
+
+      // Выполняем изменения одним запросом
+      db.ref().update(updates)
+        .then(() => {
+          // Архивируем
+          db.ref('archive').update(toArchive);
+          alert(`Архивировано ${Object.keys(toArchive).length} старых съёмок`);
+          loadData();
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Ошибка при архивировании");
+        });
+    });
+  }
+
+  // Поиск / фильтрация (работает на клиенте после загрузки)
+  function filterSchedule() {
+    const search = (document.getElementById('search')?.value || '').trim().toLowerCase();
+    renderSchedule(search);
+  }
+
+  // Твоя функция отрисовки карточек (адаптирована под entries)
+  function renderSchedule(filter = '') {
+    const container = document.getElementById('scheduleList');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    // Сортируем по дате (новые сверху)
+    const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date));
+
+    const filtered = filter
+      ? sorted.filter(item =>
+          (item.correspondent || '').toLowerCase().includes(filter) ||
+          (item.operator || '').toLowerCase().includes(filter) ||
+          (item.driver || '').toLowerCase().includes(filter)
+        )
+      : sorted;
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="no-results">Ничего не найдено</div>';
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'schedule-card';
+      card.innerHTML = `
+        <div class="card-header">
+          ${item.date || '—'} • ${item.time || '—'}
+        </div>
+        <div class="card-body">
+          <div class="info-row">
+            <div class="info-item">
+              <strong>Место</strong>${item.location || '—'}
+            </div>
+            <div class="info-item">
+              <strong>Описание</strong>
+              <div class="description">${item.description || 'Описание отсутствует'}</div>
+            </div>
+            <div class="info-item">
+              <strong>Корреспондент</strong>${item.correspondent || '—'}
+            </div>
+            <div class="info-item">
+              <strong>Оператор</strong>${item.operator || '—'}
+            </div>
+            <div class="info-item">
+              <strong>Водитель</strong>${item.driver || '—'}
+            </div>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+  document.addEventListener('DOMContentLoaded', () => {
+    toggleRole();
+    loadData();  // ← загружаем данные из Firebase при запуске
+  });
+</script>
+</body>
+</html>
